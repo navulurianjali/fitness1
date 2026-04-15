@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  name          String
+  avatarUrl     String?
+  gender        String?
+  birthDate     DateTime?
+  heightCm      Float?
+  weightKg      Float?
+  activityLevel String?
+  goal          String?
+  tdee          Int?
+  createdAt     DateTime  @default(now())
+  meals         MealLog[]
+  workouts      WorkoutSession[]
+  weightLogs    WeightLog[]
+  moodLogs      MoodLog[]
+  challenges    UserChallenge[]
+  badges        UserBadge[]
+}
+
+model MealLog {
+  id         String   @id @default(uuid())
+  userId     String
+  mealType   String
+  foodName   String
+  calories   Int
+  proteinG   Float
+  carbsG     Float
+  fatG       Float
+  quantity   Float
+  unit       String
+  loggedAt   DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+model WorkoutSession {
+  id           String     @id @default(uuid())
+  userId       String
+  name         String
+  durationMins Int
+  caloriesBurned Int?
+  exercises    String
+  completedAt  DateTime   @default(now())
+  user         User       @relation(fields: [userId], references: [id])
+}
+
+model WeightLog {
+  id        String   @id @default(uuid())
+  userId    String
+  weightKg  Float
+  loggedAt  DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model MoodLog {
+  id         String   @id @default(uuid())
+  userId     String
+  mood       Int
+  energy     Int
+  sleepHours Float
+  loggedAt   DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+model Challenge {
+  id          String   @id @default(uuid())
+  title       String
+  durationDays Int
+  startDate   DateTime
+  createdBy   String
+  participants UserChallenge[]
+}
+
+model UserChallenge {
+  id          String    @id @default(uuid())
+  userId      String
+  challengeId String
+  streak      Int       @default(0)
+  joinedAt    DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
+}
+
+model Badge {
+  id          String      @id @default(uuid())
+  name        String
+  description String
+  iconUrl     String
+  condition   String
+  userBadges  UserBadge[]
+}
+
+model UserBadge {
+  id        String   @id @default(uuid())
+  userId    String
+  badgeId   String
+  earnedAt  DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  badge     Badge    @relation(fields: [badgeId], references: [id])
+}
